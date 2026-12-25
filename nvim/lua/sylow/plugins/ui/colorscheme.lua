@@ -1,8 +1,5 @@
+-- Loaded on demand by `:colorscheme`. The default is `g.default_colorscheme`, applied in init.lua
 return {
+  'maroonedai/iridescent-isle.nvim',
   'rebelot/kanagawa.nvim',
-  lazy = false, -- Load the theme immediately
-  priority = 1000, -- Ensure it loads first
-  config = function()
-    vim.cmd('colorscheme kanagawa-dragon')
-  end,
 }

@@ -21,7 +21,7 @@ g.lsp_signature_enabled = true -- Enable automatically showing lsp help as you w
 g.notifications_enabled = true -- Enable notifications.
 g.semantic_tokens_enabled = true -- Enable lsp semantic tokens at start.
 g.url_effect_enabled = true -- Highlight URLs with an underline effect.
-g.default_colorscheme = 'kanagawa-dragon'
+g.default_colorscheme = 'iridescent-isle'
 
 -- Encoding
 opt.fileencoding = 'utf-8' -- Set encoding for written files
