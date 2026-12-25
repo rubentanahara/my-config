@@ -163,3 +163,26 @@ utils.create_autocmd('TextYankPost', {
     (vim.hl or vim.highlight).on_yank()
   end,
 })
+
+if vim.env.TMUX then
+  local function set_tmux_colors(background)
+    fn.system({ 'tmux', 'source-file', fn.expand('~/.config/tmux/' .. background .. '.conf') })
+  end
+
+  utils.create_autocmd('OptionSet', {
+    desc = 'Match tmux colors to the background',
+    pattern = 'background',
+    callback = function()
+      set_tmux_colors(vim.o.background)
+    end,
+  })
+
+  utils.create_autocmd('VimLeavePre', {
+    desc = 'Return tmux to dark, like the shell, on exit',
+    callback = function()
+      if vim.o.background == 'light' then
+        set_tmux_colors('dark')
+      end
+    end,
+  })
+end
