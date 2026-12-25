@@ -12,6 +12,13 @@ local function magma_init_csharp()
   ]])
 end
 
+local function magma_init_fsharp()
+  vim.cmd([[
+    MagmaInit .net-fsharp
+    MagmaEvaluateArgument Microsoft.DotNet.Interactive.Formatting.Formatter.SetPreferredMimeTypesFor(typeof<System.Object>,"text/plain")
+  ]])
+end
+
 return {
   {
     'dccsillag/magma-nvim',
@@ -27,6 +34,7 @@ return {
     config = function()
       vim.api.nvim_create_user_command('MagmaInitPython', magma_init_python, {})
       vim.api.nvim_create_user_command('MagmaInitCSharp', magma_init_csharp, {})
+      vim.api.nvim_create_user_command('MagmaInitFSharp', magma_init_fsharp, {})
     end,
     keys = {
       {
@@ -39,7 +47,7 @@ return {
         desc = 'Magma evaluate operator',
       },
       { '<localleader>rr', '<cmd>MagmaEvaluateLine<cr>', desc = 'Magma evaluate line' },
-      { '<localleader>r', '<cmd><C-u>MagmaEvaluateVisual<cr>', mode = 'x', desc = 'Magma evaluate visual' },
+      { '<localleader>r', ':<C-u>MagmaEvaluateVisual<cr>', mode = 'x', desc = 'Magma evaluate visual' },
       { '<localleader>rc', '<cmd>MagmaReevaluateCell<cr>', desc = 'Magma reevaluate cell' },
       { '<localleader>rd', '<cmd>MagmaDelete<cr>', desc = 'Magma delete cell' },
       { '<localleader>ro', '<cmd>MagmaShowOutput<cr>', desc = 'Magma show output' },

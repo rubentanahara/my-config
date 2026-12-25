@@ -1,6 +1,20 @@
 return {
   'stevearc/conform.nvim',
-  event = { 'BufReadPre', 'BufNewFile' },
+  cmd = 'ConformInfo',
+  keys = {
+    {
+      '<leader>cf',
+      function()
+        require('conform').format({
+          lsp_format = 'fallback',
+          async = true,
+          timeout_ms = 1000,
+        })
+      end,
+      mode = { 'n', 'v' },
+      desc = 'Format file or range (in visual mode)',
+    },
+  },
   config = function()
     local conform = require('conform')
 
@@ -21,20 +35,12 @@ return {
         typescriptreact = js_formatter,
         kotlin = { 'ktlint' },
         python = { 'black' },
-        csharp = { 'csharpier' },
+        cs = { 'csharpier' },
         json = { 'jq' },
         yaml = { 'yamlfmt' },
         toml = { 'taplo' },
         swift = { 'swiftformat' },
       },
     })
-
-    vim.keymap.set({ 'n', 'v' }, '<leader>cf', function()
-      conform.format({
-        lsp_fallback = true,
-        async = true,
-        timeout_ms = 1000,
-      })
-    end, { desc = 'Format file or range (in visual mode)' })
   end,
 }

@@ -138,24 +138,7 @@ utils.create_autocmd('VimResized', {
   end,
 })
 
-utils.create_autocmd('VimEnter', {
-  desc = 'Apply URL underline effect on startup',
-  once = true,
-  callback = function()
-    if vim.g.url_effect_enabled then
-      utils.set_url_effect()
-    end
-  end,
-})
-
-utils.create_autocmd('User', {
-  desc = 'Patch deprecated client.is_stopped() usage in plugins',
-  pattern = 'VeryLazy',
-  once = true,
-  callback = function()
-    require('sylow.patches.lsp_deprecated').apply()
-  end,
-})
+utils.set_url_effect()
 
 utils.create_autocmd('TextYankPost', {
   desc = 'Highlight text on yank',

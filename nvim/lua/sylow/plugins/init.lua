@@ -1,5 +1,3 @@
-local utils = require('sylow.utils')
-
 return {
   {
     'nvim-lua/plenary.nvim',
@@ -64,7 +62,7 @@ return {
   },
   {
     'folke/zen-mode.nvim',
-    event = 'VeryLazy',
+    cmd = 'ZenMode',
     keys = {
       { '<leader>zz', '<cmd>ZenMode<cr>', desc = 'Toggle Zen Mode' },
     },
@@ -93,22 +91,6 @@ return {
         tmux = { enabled = false },
       },
     },
-  },
-
-  {
-    'SmiteshP/nvim-navic',
-    event = { 'BufReadPre', 'BufNewFile' },
-    opts = function()
-      return {
-        separator = utils.get_icon('PathSeparator'),
-        highlight = true,
-        depth_limit = 5,
-        icons = utils.icons.LSP_KINDS,
-        lazy_update_context = true,
-        safe_output = true,
-        click = true,
-      }
-    end,
   },
 
   {

@@ -9,7 +9,7 @@ local function setup_trouble()
 end
 
 local function toggle_trouble()
-  require('trouble').toggle()
+  require('trouble').toggle('diagnostics')
 end
 
 local function navigate_previous()
@@ -82,8 +82,7 @@ local keys = {
 return {
   {
     'folke/trouble.nvim',
-    cmd = { 'Trouble', 'TroubleToggle', 'TroubleClose', 'TroubleRefresh' },
-    event = 'VeryLazy',
+    cmd = 'Trouble',
     keys = keys,
     opts = setup_trouble,
   },

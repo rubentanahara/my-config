@@ -6,6 +6,9 @@ return {
       '*',
       '!lazy',
       '!mason',
+      -- The Sass parser is slow to attach, so only run it where Sass variables exist
+      sass = { sass = { enable = true, parsers = { 'css' } } },
+      scss = { sass = { enable = true, parsers = { 'css' } } },
     },
     user_default_options = {
       RGB = true,
@@ -19,7 +22,6 @@ return {
       css_fn = true,
       mode = 'background',
       tailwind = true,
-      sass = { enable = true, parsers = { 'css' } },
       virtualtext = '■',
     },
     buftypes = {

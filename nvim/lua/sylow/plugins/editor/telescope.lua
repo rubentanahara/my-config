@@ -105,17 +105,17 @@ local function setup_telescope()
   end
 
   local function find_command()
-    local executables = {
-      rg = { 'rg', '--files', '--color', 'never', '-g', '!.git' },
-      fd = { 'fd', '--type', 'f', '--color', 'never', '-E', '.git' },
-      fdfind = { 'fdfind', '--type', 'f', '--color', 'never', '-E', '.git' },
-      find = vim.fn.has('win32') == 0 and { 'find', '.', '-type', 'f' } or nil,
-      where = vim.fn.has('win32') == 1 and { 'where', '/r', '.', '*' } or nil,
+    -- Ordered by preference: `find` ignores .gitignore, so it is the last resort
+    local commands = {
+      { 'rg', '--files', '--color', 'never', '-g', '!.git' },
+      { 'fd', '--type', 'f', '--color', 'never', '-E', '.git' },
+      { 'fdfind', '--type', 'f', '--color', 'never', '-E', '.git' },
+      vim.fn.has('win32') == 1 and { 'where', '/r', '.', '*' } or { 'find', '.', '-type', 'f' },
     }
 
-    for cmd, args in pairs(executables) do
-      if vim.fn.executable(cmd) == 1 then
-        return args
+    for _, command in ipairs(commands) do
+      if vim.fn.executable(command[1]) == 1 then
+        return command
       end
     end
   end
@@ -167,29 +167,12 @@ local function setup_telescope()
     },
     pickers = {
       find_files = {
-        file_ignore_patterns = { 'node_modules', '.git', '.venv' },
+        file_ignore_patterns = { 'node_modules/', '%.git/', '%.venv/' },
         hidden = true,
         find_command = find_command,
       },
     },
   }
-end
-
-local function load_extensions(telescope)
-  local extensions = {
-    -- 'luasnip',
-    'notify',
-    'fzf',
-    'flutter',
-    'undo', -- telescope-undo
-  }
-
-  for _, ext in ipairs(extensions) do
-    local ok, _ = pcall(telescope.load_extension, ext)
-    if not ok then
-      vim.notify_once(string.format('Telescope extension %s not available', ext), vim.log.levels.WARN)
-    end
-  end
 end
 
 return {
@@ -221,7 +204,10 @@ return {
     config = function(_, opts)
       local telescope = require('telescope')
       telescope.setup(opts)
-      load_extensions(telescope)
+      -- fzf replaces the default sorter, so it must load now. Other extensions load on `:Telescope <name>`
+      if not pcall(telescope.load_extension, 'fzf') then
+        vim.notify_once('Telescope extension fzf not available', vim.log.levels.WARN)
+      end
     end,
   },
 }

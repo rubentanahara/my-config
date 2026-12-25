@@ -384,17 +384,22 @@ local function setup_language_debuggers()
   }
 
   -- JavaScript/TypeScript
-  dap.adapters.node2 = {
-    type = 'executable',
-    command = vim.fn.stdpath('data') .. '/mason/bin/js-debug-adapter',
+  dap.adapters['pwa-node'] = {
+    type = 'server',
+    host = 'localhost',
+    port = '${port}',
+    executable = {
+      command = vim.fn.stdpath('data') .. '/mason/bin/js-debug-adapter',
+      args = { '${port}' },
+    },
   }
   dap.configurations.javascript = {
     {
       name = 'Launch',
-      type = 'node2',
+      type = 'pwa-node',
       request = 'launch',
       program = '${file}',
-      cwd = vim.fn.getcwd(),
+      cwd = '${workspaceFolder}',
     },
   }
   dap.configurations.typescript = dap.configurations.javascript
@@ -512,13 +517,14 @@ end
 local function setup_mason_dap()
   return {
     automatic_installation = true,
+    -- nvim-dap adapter names, not Mason package names (those are silently skipped)
     ensure_installed = {
-      'netcoredbg', -- C#
+      'coreclr', -- C#
       'codelldb', -- C/C++/Rust
-      'debugpy', -- Python
-      'js-debug-adapter', -- JavaScript/TypeScript
-      'dart-debug-adapter', -- Dart/Flutter
-      'kotlin-debug-adapter', -- Kotlin
+      'python', -- Python
+      'js', -- JavaScript/TypeScript
+      'dart', -- Dart/Flutter
+      'kotlin', -- Kotlin
       'delve', -- Go
     },
   }
@@ -528,7 +534,6 @@ return {
   -- Main DAP plugin
   {
     'mfussenegger/nvim-dap',
-    event = 'VeryLazy',
     keys = get_dap_keys,
     dependencies = {
       'rcarriga/nvim-dap-ui',

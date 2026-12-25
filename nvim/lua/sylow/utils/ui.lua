@@ -247,7 +247,7 @@ end
 
 function M.toggle_url_effect()
   vim.g.url_effect_enabled = not vim.g.url_effect_enabled
-  require('sylow.utils').set_url_effect()
+  vim.cmd('redraw!')
   utils.notify(string.format('URL effect %s', bool2str(vim.g.url_effect_enabled)))
 end
 

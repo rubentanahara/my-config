@@ -57,7 +57,7 @@ local function get_lsp_mappings(client, bufnr)
   end
 
   if is_available('mason-lspconfig.nvim') then
-    lsp_mappings.n['<leader>li'] = { '<cmd>LspInfo<cr>', desc = 'LSP information' }
+    lsp_mappings.n['<leader>li'] = { '<cmd>checkhealth vim.lsp<cr>', desc = 'LSP information' }
   end
 
   lsp_mappings.n['<leader>la'] = {
@@ -161,7 +161,7 @@ local function get_lsp_mappings(client, bufnr)
 
   lsp_mappings.n['<leader>lL'] = {
     function()
-      vim.api.nvim_command(':LspRestart')
+      vim.cmd('lsp restart')
     end,
     desc = 'LSP refresh',
   }
@@ -454,157 +454,100 @@ function M.apply_user_lsp_mappings(client, bufnr)
   utils.set_mappings(lsp_mappings, { buffer = bufnr, silent = true })
 end
 
-function M.apply_user_lsp_settings(server_name)
-  local lspconfig = require('lspconfig')
+-- Merged over nvim-lspconfig's defaults
+local server_settings = {
+  lua_ls = {
+    Lua = {
+      completion = {
+        callSnippet = 'Replace',
+      },
+      diagnostics = {
+        globals = { 'vim' },
+      },
+      workspace = {
+        checkThirdParty = false,
+      },
+    },
+  },
+  ts_ls = {
+    typescript = {
+      inlayHints = {
+        includeInlayParameterNameHints = 'all',
+        includeInlayParameterNameHintsWhenArgumentMatchesName = false,
+        includeInlayFunctionParameterTypeHints = true,
+        includeInlayVariableTypeHints = true,
+        includeInlayPropertyDeclarationTypeHints = true,
+        includeInlayFunctionLikeReturnTypeHints = true,
+        includeInlayEnumMemberValueHints = true,
+      },
+    },
+    javascript = {
+      inlayHints = {
+        includeInlayParameterNameHints = 'all',
+        includeInlayParameterNameHintsWhenArgumentMatchesName = false,
+        includeInlayFunctionParameterTypeHints = true,
+        includeInlayVariableTypeHints = true,
+        includeInlayPropertyDeclarationTypeHints = true,
+        includeInlayFunctionLikeReturnTypeHints = true,
+        includeInlayEnumMemberValueHints = true,
+      },
+    },
+  },
+  kotlin_language_server = {
+    kotlin = {
+      compiler = {
+        jvm = {
+          target = '17', -- or your preferred Java version
+        },
+      },
+      codeGeneration = {
+        equalsAndHashCode = {
+          template = 'IDE',
+        },
+      },
+      completion = {
+        sort = 'lexicographical',
+      },
+    },
+  },
+  gopls = {
+    gopls = {
+      analyses = {
+        unusedparams = true,
+        shadow = true,
+        unusedvariable = true,
+      },
+      staticcheck = true,
+      gofumpt = true,
+      usePlaceholders = true,
+      completeUnimported = true,
+      experimentalPostfixCompletions = true,
+      codelenses = {
+        generate = true,
+        gc_details = true,
+        regenerate_cgo = true,
+        tidy = true,
+        upgrade_dependency = true,
+        vendor = true,
+        run_govulncheck = true,
+      },
+      hints = {
+        assignVariableTypes = true,
+        compositeLiteralFields = true,
+        compositeLiteralTypes = true,
+        constantValues = true,
+        functionTypeParameters = true,
+        parameterNames = true,
+        rangeVariableTypes = true,
+      },
+    },
+  },
+}
 
-  -- Base capabilities
-  M.capabilities = vim.lsp.protocol.make_client_capabilities()
-  M.capabilities.textDocument.completion.completionItem.documentationFormat = { 'plaintext' }
-  M.capabilities.textDocument.completion.completionItem.snippetSupport = true
-  M.capabilities.textDocument.completion.completionItem.preselectSupport = true
-  M.capabilities.textDocument.completion.completionItem.insertReplaceSupport = true
-  M.capabilities.textDocument.completion.completionItem.labelDetailsSupport = true
-  M.capabilities.textDocument.completion.completionItem.deprecatedSupport = true
-  M.capabilities.textDocument.completion.completionItem.commitCharactersSupport = true
-  M.capabilities.textDocument.completion.completionItem.tagSupport = { valueSet = { 1 } }
-  M.capabilities.textDocument.completion.completionItem.resolveSupport = {
-    properties = { 'documentation', 'detail', 'additionalTextEdits' },
-  }
-  M.capabilities = require('blink.cmp').get_lsp_capabilities(M.capabilities)
-  M.flags = {}
-
-  local server_config = lspconfig[server_name] or {}
-  local opts = vim.tbl_deep_extend('force', server_config, {
-    capabilities = M.capabilities,
-    flags = M.flags,
-  })
-
-  if server_name == 'lua_ls' then
-    opts.filetypes = { 'lua' }
-    opts.settings = {
-      Lua = {
-        completion = {
-          callSnippet = 'Replace',
-        },
-        diagnostics = {
-          globals = { 'vim' },
-        },
-        workspace = {
-          checkThirdParty = false,
-        },
-      },
-    }
-  elseif server_name == 'dartls' then
-    opts.mason = false
-    opts.cmd = { 'dart', 'language-server', '--protocol=lsp' }
-    opts.filetypes = { 'dart' }
-    opts.init_options = {
-      onlyAnalyzeProjectsWithOpenFiles = false,
-      suggestFromUnimportedLibraries = true,
-      closingLabels = true,
-      outline = false,
-      flutterOutline = false,
-    }
-    opts.settings = {
-      dart = {
-        analysisExcludedFolders = {
-          vim.fn.expand('$HOME/AppData/Local/Pub/Cache'),
-          vim.fn.expand('$HOME/.pub-cache'),
-          vim.fn.expand('/opt/homebrew/'),
-          vim.fn.expand('$HOME/tools/flutter/'),
-        },
-        updateImportsOnRename = true,
-        completeFunctionCalls = true,
-        showTodos = true,
-      },
-    }
-  elseif server_name == 'ts_ls' then
-    opts.filetypes = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' }
-    opts.settings = {
-      typescript = {
-        inlayHints = {
-          includeInlayParameterNameHints = 'all',
-          includeInlayParameterNameHintsWhenArgumentMatchesName = false,
-          includeInlayFunctionParameterTypeHints = true,
-          includeInlayVariableTypeHints = true,
-          includeInlayPropertyDeclarationTypeHints = true,
-          includeInlayFunctionLikeReturnTypeHints = true,
-          includeInlayEnumMemberValueHints = true,
-        },
-      },
-      javascript = {
-        inlayHints = {
-          includeInlayParameterNameHints = 'all',
-          includeInlayParameterNameHintsWhenArgumentMatchesName = false,
-          includeInlayFunctionParameterTypeHints = true,
-          includeInlayVariableTypeHints = true,
-          includeInlayPropertyDeclarationTypeHints = true,
-          includeInlayFunctionLikeReturnTypeHints = true,
-          includeInlayEnumMemberValueHints = true,
-        },
-      },
-    }
-  elseif server_name == 'kotlin_language_server' then
-    opts.filetypes = { 'kotlin', 'kt', 'kts' }
-    opts.cmd = { 'kotlin-language-server' }
-    -- Enhanced configuration for better experience
-    opts.settings = {
-      kotlin = {
-        compiler = {
-          jvm = {
-            target = '17', -- or your preferred Java version
-          },
-        },
-        codeGeneration = {
-          equalsAndHashCode = {
-            template = 'IDE',
-          },
-        },
-        completion = {
-          sort = 'lexicographical',
-        },
-      },
-    }
-  elseif server_name == 'bicep_lsp' then
-    opts.filetypes = { 'bicep' }
-    opts.cmd = { 'bicep', 'lsp', '--stdio' }
-  elseif server_name == 'gopls' then
-    opts.filetypes = { 'go', 'gomod', 'gowork', 'gotmpl' }
-    opts.settings = {
-      gopls = {
-        analyses = {
-          unusedparams = true,
-          shadow = true,
-          unusedvariable = true,
-        },
-        staticcheck = true,
-        gofumpt = true,
-        usePlaceholders = true,
-        completeUnimported = true,
-        experimentalPostfixCompletions = true,
-        codelenses = {
-          generate = true,
-          gc_details = true,
-          regenerate_cgo = true,
-          tidy = true,
-          upgrade_dependency = true,
-          vendor = true,
-          run_govulncheck = true,
-        },
-        hints = {
-          assignVariableTypes = true,
-          compositeLiteralFields = true,
-          compositeLiteralTypes = true,
-          constantValues = true,
-          functionTypeParameters = true,
-          parameterNames = true,
-          rangeVariableTypes = true,
-        },
-      },
-    }
+function M.apply_server_settings()
+  for server_name, settings in pairs(server_settings) do
+    vim.lsp.config(server_name, { settings = settings })
   end
-
-  return opts
 end
 
 return M

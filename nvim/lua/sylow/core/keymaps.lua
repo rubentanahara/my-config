@@ -12,46 +12,18 @@ maps.n['ss'] = { '<cmd>split<cr>', desc = 'Split horizontal' }
 maps.n['sv'] = { '<cmd>vsplit<cr>', desc = 'Split vertical' }
 maps.n['<leader>se'] = { '<C-w>=', desc = 'Equalize splits' }
 maps.n['<leader>sc'] = { '<cmd>close<cr>', desc = 'Close current split' }
-maps.n['gg'] = {
-  function()
+local function goto_line(default)
+  return function()
     utils.without_animation(function()
-      if vim.v.count > 0 then
-        vim.cmd('normal! ' .. vim.v.count .. 'gg')
-      else
-        vim.cmd('normal! gg0')
-      end
+      vim.cmd('normal! ' .. (vim.v.count > 0 and vim.v.count .. 'G' or default))
     end)
-  end,
-  desc = 'Go to first line and column',
-}
-maps.n['G'] = {
-  function()
-    utils.without_animation(function()
-      vim.cmd('normal! G$')
-    end)
-  end,
-  desc = 'Go to last line and column',
-}
-maps.x['gg'] = {
-  function()
-    utils.without_animation(function()
-      if vim.v.count > 0 then
-        vim.cmd('normal! ' .. vim.v.count .. 'gg')
-      else
-        vim.cmd('normal! gg0')
-      end
-    end)
-  end,
-  desc = 'Go to first line and column (visual)',
-}
-maps.x['G'] = {
-  function()
-    utils.without_animation(function()
-      vim.cmd('normal! G$')
-    end)
-  end,
-  desc = 'Go to last line and column (visual)',
-}
+  end
+end
+
+maps.n['gg'] = { goto_line('gg0'), desc = 'Go to first line and column' }
+maps.n['G'] = { goto_line('G$'), desc = 'Go to last line and column' }
+maps.x['gg'] = { goto_line('gg0'), desc = 'Go to first line and column (visual)' }
+maps.x['G'] = { goto_line('G$'), desc = 'Go to last line and column (visual)' }
 maps.n['<leader><CR>'] = { utils.clear_search, desc = 'Clear search highlight' }
 maps.n['<leader>j'] = { '<cmd>w<cr>', desc = 'Save file' }
 maps.n['<leader>k'] = { '<cmd>q<cr>', desc = 'Quit' }
@@ -63,50 +35,27 @@ maps.n['gx'] = {
   desc = 'Open file under cursor',
 }
 
-maps.n['<A-j>'] = { ":m '.+1<CR>gv==", desc = 'Move selection down' }
-maps.n['<A-k>'] = { ":m '.-2<CR>gv==", desc = 'Move selection up' }
+maps.n['<A-j>'] = { '<cmd>m .+1<cr>==', desc = 'Move line down' }
+maps.n['<A-k>'] = { '<cmd>m .-2<cr>==', desc = 'Move line up' }
 maps.v['<A-j>'] = { ":m '>+1<CR>gv=gv", desc = 'Move selection down' }
 maps.v['<A-k>'] = { ":m '<-2<CR>gv=gv", desc = 'Move selection up' }
-maps.v['<'] = { '<gv', desc = 'Unindent line' }
-maps.v['>'] = { '>gv', desc = 'Indent line' }
 maps.x['<S-Tab>'] = { '<gv', desc = 'Unindent line' }
 maps.x['<Tab>'] = { '>gv', desc = 'Indent line' }
 maps.x['<'] = { '<gv', desc = 'Unindent line' }
 maps.x['>'] = { '>gv', desc = 'Indent line' }
-maps.n['x'] = {
-  function()
-    if vim.fn.col '.' == 1 then
-      local line = vim.fn.getline '.'
-      if line:match '^%s*$' then
-        vim.api.nvim_feedkeys('dd', 'n', false)
-        vim.api.nvim_feedkeys('$', 'n', false)
-      else
-        vim.api.nvim_feedkeys('x', 'n', false)
-      end
-    else
-      vim.api.nvim_feedkeys('x', 'n', false)
-    end
-  end,
-  desc = 'Cut character',
-}
-maps.n['X'] = {
-  function()
-    if vim.fn.col '.' == 1 then
-      local line = vim.fn.getline '.'
-      if line:match '^%s*$' then
-        vim.api.nvim_feedkeys('dd', 'n', false)
-        vim.api.nvim_feedkeys('$', 'n', false)
-      else
-        vim.api.nvim_feedkeys('X', 'n', false)
-      end
-    else
-      vim.api.nvim_feedkeys('X', 'n', false)
-    end
-  end,
-  desc = 'Cut character backward',
-}
-maps.v['p'] = { 'P', desc = 'Paste without yanking' }
-maps.v['P'] = { 'p', desc = 'Paste and yank' }
+-- `expr` keeps the count and register, so `3x` and `"_x` work
+local function cut_or_delete_blank_line(key)
+  return function()
+    local on_blank_line = vim.fn.col('.') == 1 and vim.fn.getline('.'):match('^%s*$')
+    return on_blank_line and 'dd$' or key
+  end
+end
+
+maps.n['x'] = { cut_or_delete_blank_line('x'), expr = true, desc = 'Cut character' }
+maps.n['X'] = { cut_or_delete_blank_line('X'), expr = true, desc = 'Cut character backward' }
+-- `x`, not `v`: `v` includes select mode, where typing over a snippet placeholder must insert the key
+maps.x['p'] = { 'P', desc = 'Paste without yanking' }
+maps.x['P'] = { 'p', desc = 'Paste and yank' }
 maps.n['+'] = { '<C-a>', desc = 'Increment number' }
 maps.n['-'] = { '<C-x>', desc = 'Decrement number' }
 maps.n['gcb'] = { 'o<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>', desc = 'Comment below' }

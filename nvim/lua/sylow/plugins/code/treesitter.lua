@@ -14,6 +14,7 @@ local parsers = {
   'python',
   'javascript',
   'typescript',
+  'tsx',
   'toml',
   'yaml',
   'css',
@@ -42,8 +43,14 @@ local function setup_highlight_and_indent()
       if utils.is_big_file(buf) then
         return
       end
-      pcall(vim.treesitter.start, buf)
-      vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      if not pcall(vim.treesitter.start, buf) then
+        return
+      end
+      -- Without an indents query, keep the filetype's own indentexpr
+      local lang = vim.treesitter.language.get_lang(args.match)
+      if lang and #vim.treesitter.query.get_files(lang, 'indents') > 0 then
+        vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      end
     end,
   })
 end
@@ -148,7 +155,7 @@ return {
     'nvim-treesitter/nvim-treesitter',
     branch = 'main',
     event = { 'BufReadPre', 'BufNewFile' },
-    cmd = { 'TSInstall', 'TSInstallInfo', 'TSInstallSync', 'TSUninstall', 'TSUpdate', 'TSUpdateSync' },
+    cmd = { 'TSInstall', 'TSUninstall', 'TSUpdate', 'TSLog' },
     build = ':TSUpdate',
     config = function()
       require('nvim-treesitter').install(parsers)

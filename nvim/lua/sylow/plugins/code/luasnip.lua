@@ -74,11 +74,9 @@ return {
   {
     'L3MON4D3/LuaSnip',
     build = not is_windows and 'make install_jsregexp' or nil,
-    event = { 'BufReadPre', 'BufNewFile' },
     dependencies = {
       'rafamadriz/friendly-snippets',
       'zeioth/NormalSnippets',
-      'benfowler/telescope-luasnip.nvim',
     },
     opts = setup_luasnip,
     config = configure_luasnip,

@@ -1,11 +1,6 @@
-local utils = require('sylow.utils')
-
 return {
   'lewis6991/gitsigns.nvim',
   event = { 'BufReadPre', 'BufNewFile' },
-  cond = function()
-    return utils.is_git_repo()
-  end,
   config = function()
     require('gitsigns').setup()
 
