@@ -1,3 +1,5 @@
+-- Loaded on demand by `:colorscheme`. The default is `g.default_colorscheme`, applied in init.lua
 return {
-  'rebelot/kanagawa.nvim', -- Loaded on demand by `:colorscheme kanagawa`
+  'maroonedai/iridescent-isle.nvim',
+  'rebelot/kanagawa.nvim',
 }
