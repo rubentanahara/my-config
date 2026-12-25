@@ -205,6 +205,7 @@ local function get_lsp_mappings(client, bufnr)
     function()
       vim.lsp.buf.references()
     end,
+    nowait = true, -- don't wait for Neovim's default grn, gra, grr...
     desc = 'References of current symbol',
   }
 

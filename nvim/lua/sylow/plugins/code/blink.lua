@@ -7,8 +7,6 @@ return {
     version = '1.*',
     dependencies = {
       'L3MON4D3/LuaSnip',
-      'ramanshrivastava/claude-complete.nvim',
-      'fang2hou/blink-copilot',
     },
     ---@module 'blink.cmp'
     ---@type blink.cmp.Config
@@ -38,22 +36,8 @@ return {
         menu = { border = 'rounded' },
       },
       sources = {
-        default = { 'lsp', 'path', 'snippets', 'buffer', 'claude', 'copilot' },
-        providers = {
-          claude = {
-            name = 'Haiku',
-            module = 'claude-complete.blink',
-            async = true, -- ~2s round-trip: never block menu on us
-            timeout_ms = 2000,
-            score_offset = 1, -- sit just below your LSP; raise to prioritise
-          },
-          copilot = {
-            name = 'copilot',
-            module = 'blink-copilot',
-            score_offset = 100,
-            async = true,
-          },
-        },
+        -- No AI sources: Copilot already suggests inline (<Tab>) and Claude completes on demand (<C-g>)
+        default = { 'lsp', 'path', 'snippets', 'buffer' },
       },
       cmdline = {
         sources = function()

@@ -20,7 +20,7 @@ return {
       gitsigns.blame_line({ full = true })
     end, { desc = 'View full Git blame' })
     keymap('n', '<leader>gp', gitsigns.preview_hunk, { desc = 'Preview Git hunk' })
-    keymap('n', '<leader>gh', gitsigns.reset_hunk, { desc = 'Reset Git hunk' })
+    keymap('n', '<leader>gx', gitsigns.reset_hunk, { desc = 'Reset Git hunk' })
     keymap('n', '<leader>gr', gitsigns.reset_buffer, { desc = 'Reset Git buffer' })
     keymap('n', '<leader>gs', gitsigns.stage_hunk, { desc = 'Stage Git hunk' })
     keymap('n', '<leader>gS', gitsigns.stage_buffer, { desc = 'Stage Git buffer' })

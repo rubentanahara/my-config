@@ -101,6 +101,10 @@ return {
             icon = { icon = get_icon('Git') },
           },
           {
+            '<leader>gh',
+            group = 'GitHub',
+          },
+          {
             '<leader>t',
             group = 'Toggle UI options',
           },

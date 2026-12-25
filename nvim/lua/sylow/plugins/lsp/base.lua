@@ -42,13 +42,8 @@ local function setup_mason_tool_installer()
       'ktfmt', -- kotlin'
       'yamlfmt',
       -- Linters
-      'cpplint', -- cpp,c'
-      'luacheck', -- lua
-      'eslint_d', -- js,ts
       'bacon', -- rust
-      'flake8', -- python
       'ktlint', -- kotlin'
-      'detekt', -- kotlin'
       -- LSP
       'roslyn', --cs
       'jdtls', --java

@@ -3,6 +3,12 @@ local utils = require('sylow.utils')
 return {
   'rcarriga/nvim-notify',
   event = 'VeryLazy',
+  init = function()
+    -- Messages sent during startup would otherwise block on a "Press ENTER" prompt
+    vim.notify = function(...)
+      return require('notify')(...)
+    end
+  end,
   opts = function()
     return {
       timeout = 3500,

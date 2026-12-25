@@ -22,7 +22,8 @@ return {
       { '<C-j>', '<cmd>TmuxNavigateDown<cr>', mode = { 'n', 't' }, desc = 'Navigate Down' },
       { '<C-k>', '<cmd>TmuxNavigateUp<cr>', mode = { 'n', 't' }, desc = 'Navigate Up' },
       { '<C-l>', '<cmd>TmuxNavigateRight<cr>', mode = { 'n', 't' }, desc = 'Navigate Right' },
-      { '<C-\\>', '<cmd>TmuxNavigatePrevious<cr>', mode = { 'n', 't' }, desc = 'Navigate Previous' },
+      -- Not in terminal mode, where <C-\><C-n> must stay free to return to normal mode
+      { '<C-\\>', '<cmd>TmuxNavigatePrevious<cr>', desc = 'Navigate Previous' },
     },
   },
   {

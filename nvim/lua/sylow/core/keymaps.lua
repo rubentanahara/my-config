@@ -8,8 +8,8 @@ maps.n['k'] = { "v:count == 0 ? 'gk' : 'k'", expr = true, desc = 'Move cursor up
 maps.n['0'] = { '^', desc = 'First non-blank character' }
 maps.i['<C-b>'] = { '<ESC>^i', desc = 'Beginning of line' }
 maps.i['<C-e>'] = { '<ESC>$a', desc = 'End of line' }
-maps.n['ss'] = { '<cmd>split<cr>', desc = 'Split horizontal' }
-maps.n['sv'] = { '<cmd>vsplit<cr>', desc = 'Split vertical' }
+maps.n['<leader>ss'] = { '<cmd>split<cr>', desc = 'Split horizontal' }
+maps.n['<leader>sv'] = { '<cmd>vsplit<cr>', desc = 'Split vertical' }
 maps.n['<leader>se'] = { '<C-w>=', desc = 'Equalize splits' }
 maps.n['<leader>sc'] = { '<cmd>close<cr>', desc = 'Close current split' }
 local function goto_line(default)
