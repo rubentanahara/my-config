@@ -515,17 +515,19 @@ end
 
 -- Mason DAP setup
 local function setup_mason_dap()
+  local utils = require('sylow.utils')
   return {
     automatic_installation = true,
     -- nvim-dap adapter names, not Mason package names (those are silently skipped)
+    -- C# is skipped on Apple Silicon: netcoredbg-macOS-arm64.nvim provides it, Mason only has an Intel build
     ensure_installed = {
-      'coreclr', -- C#
       'codelldb', -- C/C++/Rust
       'python', -- Python
       'js', -- JavaScript/TypeScript
       'dart', -- Dart/Flutter
       'kotlin', -- Kotlin
       'delve', -- Go
+      not (utils.is_mac() and utils.is_arm64()) and 'coreclr' or nil, -- C#
     },
   }
 end
