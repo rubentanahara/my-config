@@ -6,10 +6,6 @@ local function create_augroup(name)
   return api.nvim_create_augroup('sylow_' .. name, { clear = true })
 end
 
-function M.is_git_repo()
-  return vim.fn.executable('git') == 1 and vim.fs.find('.git', { path = vim.fn.getcwd(), upward = true })[1]
-end
-
 function M.start_hlslens()
   require('hlslens').start()
 end
@@ -405,60 +401,31 @@ function M.build_dll_path_from_csproj()
 end
 
 local url_ns = vim.api.nvim_create_namespace('sylow_url')
-local url_augroup = 'sylow_url_effect'
 
-local function clear_url_highlights(bufnr)
-  if vim.api.nvim_buf_is_valid(bufnr) then
-    vim.api.nvim_buf_clear_namespace(bufnr, url_ns, 0, -1)
-  end
-end
-
-local function apply_url_highlights(bufnr)
-  if not vim.g.url_effect_enabled then
-    return
-  end
-  if not vim.api.nvim_buf_is_valid(bufnr) or vim.bo[bufnr].buftype ~= '' then
-    return
-  end
-  clear_url_highlights(bufnr)
-  local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
-  for lnum, line in ipairs(lines) do
-    local start = 1
-    while start <= #line do
-      local s, e = line:find('https?://[%w%-_%.%?%/%%&#=:+]+', start)
-      if not s then
-        break
-      end
-      vim.api.nvim_buf_set_extmark(bufnr, url_ns, lnum - 1, s - 1, {
-        end_col = e,
-        hl_group = 'Underlined',
-        priority = 100,
-      })
-      start = e + 1
-    end
-  end
-end
-
+-- Underline URLs while drawing, so only the lines on screen are ever scanned
 function M.set_url_effect()
-  if vim.g.url_effect_enabled then
-    local group = vim.api.nvim_create_augroup(url_augroup, { clear = true })
-    vim.api.nvim_create_autocmd({ 'BufEnter', 'TextChanged', 'InsertLeave' }, {
-      group = group,
-      callback = function(args)
-        apply_url_highlights(args.buf)
-      end,
-    })
-    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-      if vim.api.nvim_buf_is_loaded(buf) then
-        apply_url_highlights(buf)
+  vim.api.nvim_set_decoration_provider(url_ns, {
+    on_win = function(_, _, bufnr)
+      return vim.g.url_effect_enabled and vim.bo[bufnr].buftype == ''
+    end,
+    on_line = function(_, _, bufnr, row)
+      local line = vim.api.nvim_buf_get_lines(bufnr, row, row + 1, false)[1] or ''
+      local start = 1
+      while true do
+        local s, e = line:find('https?://[%w%-_%.%?%/%%&#=:+]+', start)
+        if not s then
+          break
+        end
+        vim.api.nvim_buf_set_extmark(bufnr, url_ns, row, s - 1, {
+          end_col = e,
+          hl_group = 'Underlined',
+          priority = 100,
+          ephemeral = true,
+        })
+        start = e + 1
       end
-    end
-  else
-    pcall(vim.api.nvim_clear_autocmds, { group = url_augroup })
-    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-      clear_url_highlights(buf)
-    end
-  end
+    end,
+  })
 end
 
 -- Smart DLL picker that tries multiple strategies

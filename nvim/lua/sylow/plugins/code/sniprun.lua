@@ -11,7 +11,7 @@ return {
     keys = {
       { '<leader>r', '<cmd>SnipRun<cr>', mode = 'n', desc = 'SnipRun (current line)' },
       { '<leader>r', ':SnipRun<cr>', mode = 'v', silent = true, desc = 'SnipRun (selection)' },
-      { '<leader>rc', ':SnipClose<cr>', mode = 'n', silent = true, desc = 'SnipClose' },
+      { '<leader>cx', ':SnipClose<cr>', mode = 'n', silent = true, desc = 'SnipClose' },
     },
     opts = {
       display = {

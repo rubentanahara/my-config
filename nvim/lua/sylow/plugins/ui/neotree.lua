@@ -28,12 +28,12 @@ return {
         desc = 'Toggle Explorer',
       },
       {
-        '\\',
+        '<leader>E',
         '<cmd>Neotree reveal<cr>',
         desc = 'Reveal File',
       },
       {
-        '<leader>ngs',
+        '<leader>gt',
         '<cmd>Neotree float git_status<cr>',
         desc = 'Git Status',
       },

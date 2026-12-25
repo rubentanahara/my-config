@@ -42,19 +42,17 @@ local function setup_mason_tool_installer()
       'ktfmt', -- kotlin'
       'yamlfmt',
       -- Linters
-      'cpplint', -- cpp,c'
-      'luacheck', -- lua
-      'eslint_d', -- js,ts
       'bacon', -- rust
-      'flake8', -- python
       'ktlint', -- kotlin'
-      'detekt', -- kotlin'
       -- LSP
       'roslyn', --cs
       'jdtls', --java
     },
     auto_update = false,
     run_on_start = true,
+    start_delay = 3000,
+    -- Names above are Mason's own, so skip the lookups that would load these plugins (and all of nvim-dap)
+    integrations = { ['mason-lspconfig'] = false, ['mason-nvim-dap'] = false },
   }
   if utils.is_mac() then
     vim.list_extend(opts.ensure_installed, MACOS_ONLY_TOOLS)
@@ -80,13 +78,6 @@ local function setup_mason_lspconfig()
     -- nvim-lspconfig ships a `stylua` config using `stylua --lsp`, which only
     -- exists in stylua nightly; on stable it exits 2. Keep it from auto-enabling.
     automatic_enable = { exclude = { 'stylua', 'stylua3p_ls', 'rust_analyzer' } },
-    handlers = {
-      function(server_name)
-        local opts = lsp_utils.apply_user_lsp_settings(server_name)
-        require('lspconfig')[server_name].setup(opts)
-      end,
-      rust_analyzer = function() end,
-    },
   }
 end
 
@@ -127,23 +118,28 @@ return {
   },
   {
     'WhoIsSethDaniel/mason-tool-installer.nvim',
+    event = 'VeryLazy',
     dependencies = { 'williamboman/mason.nvim' },
     opts = setup_mason_tool_installer,
+    config = function(_, opts)
+      local installer = require('mason-tool-installer')
+      installer.setup(opts)
+      installer.run_on_start() -- the plugin does this on VimEnter, which has already passed
+    end,
   },
   {
     'williamboman/mason-lspconfig.nvim',
-    dependencies = { 'williamboman/mason.nvim' },
+    event = 'VeryLazy', -- vim.lsp.enable() also attaches to buffers that are already open
+    -- nvim-lspconfig provides the server commands, so it must be loaded before servers are enabled
+    dependencies = { 'williamboman/mason.nvim', 'neovim/nvim-lspconfig' },
     opts = setup_mason_lspconfig,
+    config = function(_, opts)
+      lsp_utils.apply_server_settings() -- before setup, which enables the installed servers
+      require('mason-lspconfig').setup(opts)
+    end,
   },
   {
     'neovim/nvim-lspconfig',
-    lazy = false,
-    event = { 'BufReadPre', 'BufNewFile' },
-    dependencies = {
-      'williamboman/mason.nvim',
-      'williamboman/mason-lspconfig.nvim',
-      'WhoIsSethDaniel/mason-tool-installer.nvim',
-    },
     config = function()
       lsp_utils.apply_default_lsp_settings()
     end,

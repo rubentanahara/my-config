@@ -57,28 +57,23 @@ return {
     dependencies = { 'L3MON4D3/LuaSnip' },
   },
 
-  -- Telescope integration for snippets
+  -- Telescope integration for snippets. `:Telescope luasnip` loads it.
+  -- Don't add `cmd = 'Telescope'`: two owners of one command can delete it, depending on load order
   {
     'benfowler/telescope-luasnip.nvim',
-    cmd = 'Telescope',
     dependencies = {
       'L3MON4D3/LuaSnip',
       'nvim-telescope/telescope.nvim',
     },
-    config = function()
-      require('telescope').load_extension('luasnip')
-    end,
   },
 
   -- Main LuaSnip plugin
   {
     'L3MON4D3/LuaSnip',
     build = not is_windows and 'make install_jsregexp' or nil,
-    event = { 'BufReadPre', 'BufNewFile' },
     dependencies = {
       'rafamadriz/friendly-snippets',
       'zeioth/NormalSnippets',
-      'benfowler/telescope-luasnip.nvim',
     },
     opts = setup_luasnip,
     config = configure_luasnip,
