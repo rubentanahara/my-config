@@ -189,6 +189,49 @@ local function get_dapui_keys()
   }
 end
 
+local function jdtls_command(command, arguments, on_result)
+  local client = vim.lsp.get_clients({ name = 'jdtls' })[1]
+  if not client then
+    error('jdtls is not attached, open a Java file first')
+  end
+  client:request('workspace/executeCommand', { command = command, arguments = arguments }, function(err, result)
+    assert(not err, err and err.message)
+    on_result(result)
+  end)
+end
+
+local function setup_java_debugger(dap)
+  dap.adapters.java = function(callback)
+    jdtls_command('vscode.java.startDebugSession', nil, function(port)
+      callback({
+        type = 'server',
+        host = '127.0.0.1',
+        port = port,
+        enrich_config = function(config, on_config)
+          jdtls_command('vscode.java.resolveMainClass', nil, function(classes)
+            local current_file = vim.api.nvim_buf_get_name(0)
+            local main = vim.iter(classes):find(function(class)
+              return class.filePath == current_file
+            end) or classes[1]
+            assert(main, 'jdtls found no main class')
+            jdtls_command('vscode.java.resolveClasspath', { main.mainClass, main.projectName or vim.NIL }, function(paths)
+              on_config(vim.tbl_extend('force', config, {
+                mainClass = main.mainClass,
+                projectName = main.projectName,
+                modulePaths = paths[1],
+                classPaths = paths[2],
+              }))
+            end)
+          end)
+        end,
+      })
+    end)
+  end
+  dap.configurations.java = {
+    { type = 'java', request = 'launch', name = 'Launch current file', console = 'internalConsole' },
+  }
+end
+
 -- Language-specific debugger configurations
 local function setup_language_debuggers()
   local dap = require('dap')
@@ -308,6 +351,7 @@ local function setup_language_debuggers()
   }
 
   dap.configurations.c = dap.configurations.cpp
+  dap.configurations.zig = dap.configurations.cpp
 
   -- Rust
   dap.configurations.rust = {
@@ -415,24 +459,62 @@ local function setup_language_debuggers()
       type = 'nlua',
       request = 'attach',
       name = 'Attach to Neovim',
-      program = function()
-        pcall(function()
-          require('osv').launch({ port = 8086 })
-        end)
-      end,
     },
   }
+
+  dap.adapters.rdbg = function(callback, config)
+    callback({
+      type = 'server',
+      host = '127.0.0.1',
+      port = '${port}',
+      executable = {
+        command = 'rdbg',
+        args = { '--open', '--port', '${port}', '-c', '--', 'ruby', config.script },
+      },
+    })
+  end
+  dap.configurations.ruby = {
+    { type = 'rdbg', request = 'attach', name = 'Debug current file', script = '${file}', localfs = true },
+  }
+
+  local bashdb_dir = vim.fn.stdpath('data') .. '/mason/packages/bash-debug-adapter/extension/bashdb_dir'
+  dap.adapters.bashdb = {
+    type = 'executable',
+    command = vim.fn.stdpath('data') .. '/mason/bin/bash-debug-adapter',
+  }
+  dap.configurations.sh = {
+    {
+      type = 'bashdb',
+      request = 'launch',
+      name = 'Debug current script',
+      program = '${file}',
+      cwd = '${fileDirname}',
+      pathBashdb = bashdb_dir .. '/bashdb',
+      pathBashdbLib = bashdb_dir,
+      pathBash = vim.fn.exepath('bash'),
+      pathCat = 'cat',
+      pathMkfifo = 'mkfifo',
+      pathPkill = 'pkill',
+      args = {},
+      env = {},
+      terminalKind = 'integrated',
+    },
+  }
+
+  if is_mac then
+    dap.adapters['lldb-dap'] = { type = 'executable', command = 'xcrun', args = { 'lldb-dap' } }
+  end
 
   -- Dart/Flutter
   dap.adapters.dart = {
     type = 'executable',
-    command = vim.fn.stdpath('data') .. '/mason/bin/dart-debug-adapter',
-    args = { 'dart' },
+    command = 'dart',
+    args = { 'debug_adapter' },
   }
   dap.adapters.flutter = {
     type = 'executable',
-    command = vim.fn.stdpath('data') .. '/mason/bin/dart-debug-adapter',
-    args = { 'flutter' },
+    command = 'flutter',
+    args = { 'debug_adapter' },
   }
   dap.configurations.dart = {
     {
@@ -443,8 +525,8 @@ local function setup_language_debuggers()
     },
   }
 
-  -- Java (via nvim-java)
-  -- Note: Requires nvim-java plugin
+  setup_java_debugger(dap)
+
   -- Kotlin
   dap.adapters.kotlin = {
     type = 'executable',
@@ -456,11 +538,9 @@ local function setup_language_debuggers()
       request = 'launch',
       name = 'Debug current file',
       mainClass = function()
-        -- This function tries to derive the main class from the current file path
-        local root = vim.fs.find('src', { path = vim.uv.cwd(), upward = true })[1] or ''
-        local fname = vim.api.nvim_buf_get_name(0)
-        -- Converts a file path like 'src/main/kotlin/websearch/Main.kt' to 'websearch.MainKt'
-        return fname:gsub(root, ''):gsub('main/kotlin/', ''):gsub('.kt', 'Kt'):gsub('/', '.'):sub(2, -1)
+        local source_path = vim.api.nvim_buf_get_name(0):match('/src/main/%a+/(.+)%.kt$')
+        assert(source_path, 'expected a file under src/main/<language>/')
+        return (source_path:gsub('/', '.')) .. 'Kt'
       end,
       projectRoot = '${workspaceFolder}',
       enableJsonLogging = false,
@@ -539,6 +619,7 @@ return {
       'rcarriga/nvim-dap-ui',
       'theHamsta/nvim-dap-virtual-text',
       'jay-babu/mason-nvim-dap.nvim',
+      'jbyuki/one-small-step-for-vimkind',
     },
     config = setup_dap,
   },

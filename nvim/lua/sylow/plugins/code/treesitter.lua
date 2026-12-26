@@ -33,6 +33,13 @@ local parsers = {
   'xml',
   'sql',
   'swift',
+  'zig',
+  'zsh',
+  'ruby',
+  'php',
+  'c',
+  'cpp',
+  'dart',
 }
 
 local function setup_highlight_and_indent()

@@ -35,7 +35,13 @@ local function setup_mason_tool_installer()
       'clang-format', -- cpp,c'
       'stylua', -- lua
       'prettier', -- js,ts
-      'csharpier', -- cs
+      { 'csharpier', version = '1.2.6' }, -- cs, newer versions need a newer .NET runtime
+      'shfmt', -- sh
+      'dockerfmt',
+      'sqlfmt',
+      'rubocop',
+      'java-debug-adapter',
+      'bash-debug-adapter',
       -- 'rustfmt', -- rust
       'black', -- python
       'xmlformatter',
@@ -73,11 +79,19 @@ local function setup_mason_lspconfig()
       'kotlin_lsp',
       'taplo',
       'yamlls',
+      'jsonls',
+      'html',
+      'cssls',
+      'bashls',
+      'terraformls',
+      'ruby_lsp',
+      'intelephense', -- php
+      'zls',
     },
     -- stylua is a formatter (run via conform.nvim), not a language server.
     -- nvim-lspconfig ships a `stylua` config using `stylua --lsp`, which only
     -- exists in stylua nightly; on stable it exits 2. Keep it from auto-enabling.
-    automatic_enable = { exclude = { 'stylua', 'stylua3p_ls', 'rust_analyzer' } },
+    automatic_enable = { exclude = { 'stylua', 'stylua3p_ls', 'rust_analyzer', 'dockerls' } },
   }
 end
 
@@ -136,6 +150,7 @@ return {
     config = function(_, opts)
       lsp_utils.apply_server_settings() -- before setup, which enables the installed servers
       require('mason-lspconfig').setup(opts)
+      vim.lsp.enable('jdtls') -- the nvim-java registry entry has no lspconfig mapping, so it is not auto-enabled
     end,
   },
   {

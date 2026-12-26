@@ -25,17 +25,16 @@ local function format_swift_on_save()
   })
 end
 
-local function lint_swift_on_change()
-  local lint = require('lint')
-  lint.linters_by_ft = { swift = { 'swiftlint' } }
-  vim.api.nvim_create_autocmd({ 'BufReadPost', 'BufWritePost', 'InsertLeave' }, {
-    group = vim.api.nvim_create_augroup('SwiftLint', { clear = true }),
-    pattern = '*.swift',
-    callback = function()
-      lint.try_lint()
+local function swiftpm_debug_configuration()
+  return {
+    type = 'lldb-dap',
+    request = 'launch',
+    name = 'Debug SwiftPM executable',
+    program = function()
+      return vim.fn.input('Path to executable: ', vim.fn.getcwd() .. '/.build/debug/', 'file')
     end,
-  })
-  lint.try_lint()
+    cwd = '${workspaceFolder}',
+  }
 end
 
 local function debug_after_build()
@@ -71,11 +70,7 @@ return {
     config = function()
       require('xcodebuild').setup({})
       require('xcodebuild.integrations.dap').setup()
+      table.insert(require('dap').configurations.swift, swiftpm_debug_configuration())
     end,
-  },
-  {
-    'mfussenegger/nvim-lint',
-    ft = { 'swift' },
-    config = lint_swift_on_change,
   },
 }

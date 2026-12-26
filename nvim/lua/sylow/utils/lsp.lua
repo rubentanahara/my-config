@@ -471,6 +471,7 @@ local server_settings = {
     },
   },
   ts_ls = {
+    implicitProjectConfiguration = { checkJs = true },
     typescript = {
       inlayHints = {
         includeInlayParameterNameHints = 'all',
@@ -545,7 +546,23 @@ local server_settings = {
   },
 }
 
+local JDTLS_JAVA_HOME = '/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home'
+
 function M.apply_server_settings()
+  vim.lsp.config('bashls_zsh', {
+    cmd = { 'bash-language-server', 'start' },
+    filetypes = { 'zsh' },
+    root_markers = { '.git' },
+    settings = { bashIde = { shellcheckPath = '' } },
+  })
+  vim.lsp.enable('bashls_zsh')
+  if vim.uv.fs_stat(JDTLS_JAVA_HOME) then
+    vim.lsp.config('jdtls', { cmd_env = { JAVA_HOME = JDTLS_JAVA_HOME } })
+  end
+  local java_debug_jar = '/mason/packages/java-debug-adapter/extension/server/com.microsoft.java.debug.plugin-*.jar'
+  vim.lsp.config('jdtls', {
+    init_options = { bundles = vim.fn.glob(vim.fn.stdpath('data') .. java_debug_jar, true, true) },
+  })
   for server_name, settings in pairs(server_settings) do
     vim.lsp.config(server_name, { settings = settings })
   end
