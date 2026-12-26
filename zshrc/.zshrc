@@ -809,30 +809,20 @@ cc-ga() {
   fi
   claude --model "$model" --agent grand-architect --dangerously-skip-permissions "$@"
 }
-CLI_SESSION_AGENT=grand-architect
 codex() {
   local kickoff
   kickoff="$(git rev-parse --show-toplevel 2> /dev/null)/.github/hooks/session-kickoff.json"
   if (( $# == 0 )) && [[ -f $kickoff ]]; then
-    command codex -p "$CLI_SESSION_AGENT" "$(jq -r '.hooks.sessionStart[0].prompt' "$kickoff")"
-  elif (( $# == 0 )) || [[ $1 == -* || $1 == *" "* ]]; then
-    command codex -p "$CLI_SESSION_AGENT" "$@"
+    command codex "$(jq -r '.hooks.sessionStart[0].prompt' "$kickoff")"
   else
     command codex "$@"
-  fi
-}
-copilot() {
-  if [[ " $* " == *" --agent"* ]]; then
-    command copilot "$@"
-  else
-    command copilot --agent "$CLI_SESSION_AGENT" "$@"
   fi
 }
 alias qn='bash ~/.claude/skills/quick-note.sh'
 
 ## .NET SDK (Homebrew formula: brew install dotnet)
 # Points DOTNET_ROOT at the Homebrew keg so tools/IDEs resolve SDK 10.0.301.
-export DOTNET_ROOT="/opt/homebrew/opt/dotnet/libexec"
+export DOTNET_ROOT="/opt/homebrew/opt/dotnet@10/libexec"
 export PATH="$DOTNET_ROOT:$PATH"
 eval "$(direnv hook zsh)"
 
@@ -861,3 +851,14 @@ export PATH="$HOME/.local/bin:$PATH"
 autoload -Uz bashcompinit && bashcompinit
 autoload -Uz compinit && compinit
 complete -C '/opt/homebrew/bin/aws_completer' aws
+
+# >>> headroom persistent env >>>
+export HEADROOM_PORT=8787
+export HEADROOM_HOST=127.0.0.1
+export HEADROOM_MODE=cache
+export HEADROOM_BACKEND=anthropic
+export HEADROOM_EMBEDDER_RUNTIME=cpu
+export HEADROOM_KOMPRESS_BACKEND=onnx
+export ANTHROPIC_BASE_URL=http://127.0.0.1:8787
+export ENABLE_TOOL_SEARCH=true
+# <<< headroom persistent env <<<
