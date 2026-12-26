@@ -1,9 +1,7 @@
 # font-family=Jetbrains Mono
 font-family=Iosevka Term
 font-size=16
-background=0A0A0C
-foreground=f3f3f3
-cursor-invert-fg-bg=true 
+theme=iridescent-isle-midnight
 mouse-hide-while-typing=false
 macos-option-as-alt=true
 macos-icon-frame=chrome
@@ -20,8 +18,3 @@ shell-integration=zsh
 keybind=cmd+s>r=reload_config
 keybind=cmd+s>x=close_surface
 keybind=shift+enter=text:\x1b\r
-
-cursor-color=#ffffff
-
-selection-background=#264F78
-selection-foreground=#ffffff
